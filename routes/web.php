@@ -46,7 +46,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/offers/{offer}/cancel', [OfferController::class, 'cancel'])->name('offers.cancel');
 
     Route::resource('transactions', TransactionController::class)->only('index', 'show');
-    Route::patch('/transactions/{transaction}/pay', [TransactionController::class, 'pay'])->name('transactions.pay');
+    Route::post('/transactions/{transaction}/proof', [TransactionController::class, 'uploadProof'])->name('transactions.proof.store');
+    Route::get('/transactions/{transaction}/proof', [TransactionController::class, 'proof'])->name('transactions.proof.show');
+    Route::patch('/transactions/{transaction}/approve', [TransactionController::class, 'approve'])->name('transactions.approve');
+    Route::patch('/transactions/{transaction}/reject-proof', [TransactionController::class, 'rejectProof'])->name('transactions.proof.reject');
+    Route::patch('/transactions/{transaction}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
+    Route::patch('/transactions/{transaction}/receive', [TransactionController::class, 'receive'])->name('transactions.receive');
     Route::patch('/transactions/{transaction}/fail', [TransactionController::class, 'fail'])->name('transactions.fail');
     Route::patch('/transactions/{transaction}/refund', [TransactionController::class, 'refund'])->name('transactions.refund');
     Route::get('/transactions/{transaction}/invoice', [ReportController::class, 'invoice'])->name('reports.invoice');

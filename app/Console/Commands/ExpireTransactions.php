@@ -14,8 +14,8 @@ class ExpireTransactions extends Command
 {
     public function handle(TransactionService $service): int
     {
-        $expired = Transaction::where('payment_status', 'unpaid')
-            ->where('created_at', '<', now()->subHours(config('preloved.payment_expires_hours')))
+        $expired = Transaction::atStage('unpaid')
+            ->where('updated_at', '<', now()->subHours(config('preloved.payment_expires_hours')))
             ->get();
         $expired->each(fn ($transaction) => $service->markFailed($transaction));
 

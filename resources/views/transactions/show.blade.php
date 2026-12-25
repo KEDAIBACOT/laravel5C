@@ -15,30 +15,22 @@
                         <dt class="col-sm-4">Pembeli</dt><dd class="col-sm-8">{{ $transaction->customer->name }}</dd>
                         <dt class="col-sm-4">Penjual</dt><dd class="col-sm-8">{{ $transaction->owner->name }}</dd>
                         <dt class="col-sm-4">Metode</dt><dd class="col-sm-8">{{ Format::label($transaction->payment_method) }}</dd>
-                        <dt class="col-sm-4">Pembayaran</dt><dd class="col-sm-8"><x-status :value="$transaction->payment_status" /></dd>
+                        <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><x-status :value="$transaction->stage()" /></dd>
                         <dt class="col-sm-4">Dibuat</dt><dd class="col-sm-8">{{ Format::date($transaction->created_at, true) }}</dd>
                         <dt class="col-sm-4">Dibayar</dt><dd class="col-sm-8">{{ Format::date($transaction->paid_at, true) }}</dd>
+                        @if ($transaction->shipping_address)<dt class="col-sm-4">Alamat kirim</dt><dd class="col-sm-8" style="white-space: pre-line">{{ $transaction->shipping_address }}</dd>@endif
+                        @if ($transaction->shipped_at)
+                            <dt class="col-sm-4">Pengiriman</dt><dd class="col-sm-8">{{ $transaction->courier }}, resi {{ $transaction->tracking_number }}<br>{{ Format::date($transaction->shipped_at, true) }}</dd>
+                        @endif
+                        @if ($transaction->received_at)<dt class="col-sm-4">Diterima</dt><dd class="col-sm-8">{{ Format::date($transaction->received_at, true) }}</dd>@endif
+                        @can('viewProof', $transaction)<dt class="col-sm-4">Bukti transfer</dt><dd class="col-sm-8"><a href="{{ route('transactions.proof.show', $transaction) }}" target="_blank">Lihat bukti</a></dd>@endcan
                         <dt class="col-sm-4">Negosiasi</dt><dd class="col-sm-8 mb-0"><a href="{{ route('offers.show', $transaction->offer) }}">Lihat riwayat tawaran</a></dd>
                     </dl>
                 </div>
             </div>
         </div>
         <div class="col-lg-5">
-            @if ($transaction->payment_status === 'unpaid' || ($transaction->payment_status === 'paid' && auth()->user()->isAdmin()))
-                <div class="card mb-3">
-                    <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Tindakan</h2></div>
-                    <div class="card-body d-flex flex-wrap gap-2">
-                        @if ($transaction->payment_status === 'unpaid')
-                            @can('verify', $transaction)
-                            <x-confirm id="lunas" :action="route('transactions.pay', $transaction)" label="Catat lunas" title="Catat pembayaran lunas?" button="btn-primary">Status barang berubah menjadi terjual.</x-confirm>
-                            @endcan
-                            <x-confirm id="gagal" :action="route('transactions.fail', $transaction)" label="Batalkan transaksi" title="Batalkan transaksi ini?" button="btn-outline-danger">Barang akan tersedia kembali untuk pembeli lain.</x-confirm>
-                        @else
-                            <x-confirm id="refund" :action="route('transactions.refund', $transaction)" label="Kembalikan dana" title="Kembalikan dana ke pembeli?" button="btn-outline-danger">Barang akan tersedia kembali untuk pembeli lain.</x-confirm>
-                        @endif
-                    </div>
-                </div>
-            @endif
+            @include('transactions.actions')
             @if ($transaction->review)
                 <div class="card">
                     <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Ulasan pembeli</h2></div>

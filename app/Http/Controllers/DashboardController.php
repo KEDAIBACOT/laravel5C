@@ -22,7 +22,11 @@ class DashboardController extends Controller
                     ? ['Barang dibeli', $transactions()->where('payment_status', 'paid')->count(), 'transactions.index']
                     : ['Barang tersedia', Product::visibleTo($user)->where('status', 'available')->count(), 'products.index'],
                 [$user->isAdmin() ? 'Tawaran berjalan' : 'Menunggu jawaban Anda', $waiting->count(), 'offers.index'],
-                ['Belum dibayar', $transactions()->where('payment_status', 'unpaid')->count(), 'transactions.index'],
+                match (true) {
+                    $user->isAdmin() => ['Perlu diverifikasi', $transactions()->atStage('waiting_verification')->count(), 'transactions.index', ['status' => 'waiting_verification']],
+                    $user->isOwner() => ['Perlu dikirim', $transactions()->atStage('to_ship')->count(), 'transactions.index', ['status' => 'to_ship']],
+                    default => ['Belum dibayar', $transactions()->atStage('unpaid')->count(), 'transactions.index', ['status' => 'unpaid']],
+                },
                 [$user->isCustomer() ? 'Total belanja' : 'Nilai penjualan', Format::rupiah($transactions()->where('payment_status', 'paid')->sum('final_price')), 'transactions.index'],
             ],
             'monthly' => $statistics->monthly($user),

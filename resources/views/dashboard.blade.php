@@ -2,9 +2,10 @@
 @section('title', 'Dashboard')
 @section('content')
     <div class="row g-3 mb-4">
-        @foreach ($stats as [$label, $value, $route])
+        @foreach ($stats as $stat)
+            @php([$label, $value, $route] = $stat)
             <div class="col-6 col-xl-3">
-                <a href="{{ route($route) }}" class="card stat h-100 text-decoration-none">
+                <a href="{{ route($route, $stat[3] ?? []) }}" class="card stat h-100 text-decoration-none">
                     <div class="card-body">
                         <div class="text-body-secondary">{{ $label }}</div>
                         <div class="value text-body">{{ $value }}</div>
@@ -61,7 +62,7 @@
                             @forelse ($latestTransactions as $transaction)
                                 <tr>
                                     <td><a href="{{ route('transactions.show', $transaction) }}">{{ $transaction->product->name }}</a></td>
-                                    <td><x-status :value="$transaction->payment_status" /></td>
+                                    <td><x-status :value="$transaction->stage()" /></td>
                                     <td class="num">{{ Format::rupiah($transaction->final_price) }}</td>
                                 </tr>
                             @empty

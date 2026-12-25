@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use App\Services\TransactionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
 {
@@ -18,7 +19,7 @@ class TransactionController extends Controller
                 ->whereRelation('product', 'name', 'like', "%{$q}%")
                 ->orWhereRelation('customer', 'name', 'like', "%{$q}%")
                 ->orWhereRelation('owner', 'name', 'like', "%{$q}%")))
-            ->when($request->input('status'), fn ($query, $status) => $query->where('payment_status', $status))
+            ->when(in_array($request->input('status'), Transaction::STAGES, true), fn ($query) => $query->atStage($request->input('status')))
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
@@ -35,12 +36,65 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function pay(Transaction $transaction)
+    public function uploadProof(Request $request, Transaction $transaction)
+    {
+        Gate::authorize('pay', $transaction);
+        $data = $request->validate([
+            'shipping_address' => ['required', 'string', 'min:10', 'max:500'],
+            'proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        // Disk "local" bersifat privat: berkas tidak bisa dibuka langsung lewat URL.
+        $path = $request->file('proof')->store('payment-proofs', 'local');
+        $this->transactions->submitProof($transaction, $path, $data['shipping_address']);
+
+        return back()->with('success', 'Bukti transfer terkirim. Admin akan memeriksanya.');
+    }
+
+    public function proof(Transaction $transaction)
+    {
+        Gate::authorize('viewProof', $transaction);
+
+        return Storage::disk('local')->response($transaction->payment_proof);
+    }
+
+    public function approve(Transaction $transaction)
     {
         Gate::authorize('verify', $transaction);
         $this->transactions->markPaid($transaction);
 
-        return back()->with('success', 'Pembayaran dicatat lunas.');
+        return back()->with('success', 'Pembayaran disetujui.');
+    }
+
+    public function rejectProof(Request $request, Transaction $transaction)
+    {
+        Gate::authorize('verify', $transaction);
+        $data = $request->validate(['note' => ['required', 'string', 'max:255']]);
+        $path = $transaction->payment_proof;
+        $this->transactions->rejectProof($transaction, $data['note']);
+        Storage::disk('local')->delete($path);
+
+        return back()->with('success', 'Bukti ditolak. Pembeli dapat mengunggah ulang.');
+    }
+
+    public function ship(Request $request, Transaction $transaction)
+    {
+        Gate::authorize('ship', $transaction);
+        $data = $request->validate([
+            'courier' => ['required', 'string', 'max:50'],
+            'tracking_number' => ['required', 'string', 'max:60'],
+        ]);
+        $this->transactions->ship($transaction, $data['courier'], $data['tracking_number']);
+
+        return back()->with('success', 'Pengiriman dicatat.');
+    }
+
+    public function receive(Transaction $transaction)
+    {
+        Gate::authorize('receive', $transaction);
+        $this->transactions->receive($transaction);
+
+        return back()->with('success', 'Terima kasih. Transaksi selesai.');
     }
 
     public function fail(Transaction $transaction)
@@ -53,9 +107,9 @@ class TransactionController extends Controller
 
     public function refund(Transaction $transaction)
     {
-        Gate::authorize('verify', $transaction);
+        Gate::authorize('refund', $transaction);
         $this->transactions->refund($transaction);
 
-        return back()->with('success', 'Dana dikembalikan. Barang tersedia kembali.');
+        return back()->with('success', 'Refund dicatat. Barang tersedia kembali.');
     }
 }

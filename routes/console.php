@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('preloved:expire-offers')->hourly();
 Schedule::command('preloved:expire-transactions')->everyFifteenMinutes();
+Schedule::command('preloved:complete-shipments')->daily();

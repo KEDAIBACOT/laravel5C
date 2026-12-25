@@ -118,6 +118,11 @@ class PrelovedSeeder extends Seeder
             'final_price' => $price,
             'payment_status' => $status,
             'paid_at' => $status === 'unpaid' ? null : $date,
+            'shipping_address' => $status === 'unpaid' ? null : 'Jl. Contoh No. 1, Banjarbaru',
+            'courier' => $status === 'paid' ? 'JNE' : null,
+            'tracking_number' => $status === 'paid' ? 'DEMO'.$offer->id : null,
+            'shipped_at' => $status === 'paid' ? $date : null,
+            'received_at' => $status === 'paid' ? $date->copy()->addDay()->min(now()) : null,
             'created_at' => $date,
         ]);
     }

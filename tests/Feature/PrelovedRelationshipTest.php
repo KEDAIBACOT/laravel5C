@@ -90,6 +90,7 @@ class PrelovedRelationshipTest extends TestCase
         $service = app(TransactionService::class);
         $transaction = app(OfferService::class)->accept(Offer::factory()->create());
 
+        $service->submitProof($transaction, 'bukti.png', 'Jl. Contoh No. 1');
         $service->markPaid($transaction);
         $this->assertSame('sold', $transaction->product->fresh()->status);
 

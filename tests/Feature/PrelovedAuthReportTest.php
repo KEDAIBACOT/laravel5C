@@ -74,7 +74,7 @@ class PrelovedAuthReportTest extends TestCase
         $this->get('/transactions')->assertDontSee($transaction->code());
 
         $this->actingAs($transaction->customer)->get('/transactions')->assertSee($transaction->code());
-        $this->patch("/transactions/{$transaction->id}/pay")->assertForbidden();
+        $this->patch("/transactions/{$transaction->id}/approve")->assertForbidden();
     }
 
     public function test_owner_cannot_sell_on_behalf_of_someone_else(): void
@@ -119,7 +119,7 @@ class PrelovedAuthReportTest extends TestCase
         $old = Offer::factory()->create(['created_at' => now()->subDays(4)]);
         $new = Offer::factory()->create();
         $transaction = app(OfferService::class)->accept(Offer::factory()->create());
-        $transaction->update(['created_at' => now()->subHours(49)]);
+        Transaction::whereKey($transaction->id)->toBase()->update(['updated_at' => now()->subHours(49)]);
 
         $this->artisan('preloved:expire-offers')->assertSuccessful();
         $this->artisan('preloved:expire-transactions')->assertSuccessful();

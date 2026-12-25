@@ -85,7 +85,7 @@ class PrelovedCrudTest extends TestCase
         $this->delete("/products/{$transaction->product_id}")->assertSessionHasErrors('product');
     }
 
-    public function test_full_offer_flow_until_paid(): void
+    public function test_full_offer_flow_until_transaction(): void
     {
         $product = Product::factory()->create();
         $customer = User::factory()->create();
@@ -102,10 +102,10 @@ class PrelovedCrudTest extends TestCase
         $transaction = Transaction::sole();
         $this->assertSame('170000.00', $transaction->final_price);
 
-        $this->actingAs(User::factory()->admin()->create())->patch("/transactions/{$transaction->id}/pay");
-        $this->assertSame('sold', $product->fresh()->status);
-        $this->assertNotNull($transaction->fresh()->paid_at);
-        $this->patch("/transactions/{$transaction->id}/pay")->assertSessionHasErrors('payment_status');
+        $this->assertSame('reserved', $product->fresh()->status);
+        $this->patch("/transactions/{$transaction->id}/fail")->assertSessionHasNoErrors();
+        $this->assertSame('available', $product->fresh()->status);
+        $this->patch("/transactions/{$transaction->id}/fail")->assertForbidden();
     }
 
     public function test_offer_can_be_rejected_or_cancelled(): void

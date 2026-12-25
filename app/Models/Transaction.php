@@ -14,6 +14,9 @@ class Transaction extends Model
 
     public const PAYMENT_STATUSES = ['unpaid', 'paid', 'failed', 'refunded'];
 
+    /** Tahap transaksi, diturunkan dari status pembayaran dan pengiriman. */
+    public const STAGES = ['unpaid', 'waiting_verification', 'to_ship', 'shipped', 'completed', 'failed', 'refunded'];
+
     protected $guarded = [];
 
     protected $attributes = [
@@ -26,6 +29,9 @@ class Transaction extends Model
         return [
             'final_price' => 'decimal:2',
             'paid_at' => 'datetime',
+            'proof_uploaded_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'received_at' => 'datetime',
         ];
     }
 
@@ -52,6 +58,30 @@ class Transaction extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);
+    }
+
+    public function stage(): string
+    {
+        return match (true) {
+            $this->payment_status === 'unpaid' => $this->payment_proof ? 'waiting_verification' : 'unpaid',
+            $this->payment_status !== 'paid' => $this->payment_status,
+            $this->received_at !== null => 'completed',
+            $this->shipped_at !== null => 'shipped',
+            default => 'to_ship',
+        };
+    }
+
+    /** Pasangan query dari stage(). */
+    public function scopeAtStage(Builder $query, string $stage): Builder
+    {
+        return match ($stage) {
+            'unpaid' => $query->where('payment_status', 'unpaid')->whereNull('payment_proof'),
+            'waiting_verification' => $query->where('payment_status', 'unpaid')->whereNotNull('payment_proof'),
+            'to_ship' => $query->where('payment_status', 'paid')->whereNull('shipped_at')->whereNull('received_at'),
+            'shipped' => $query->where('payment_status', 'paid')->whereNotNull('shipped_at')->whereNull('received_at'),
+            'completed' => $query->where('payment_status', 'paid')->whereNotNull('received_at'),
+            default => $query->where('payment_status', $stage),
+        };
     }
 
     /** Nomor transaksi yang ditampilkan ke pengguna, misalnya TRX-00012. */

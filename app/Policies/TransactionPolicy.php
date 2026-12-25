@@ -12,15 +12,42 @@ class TransactionPolicy
         return $user->isAdmin() || in_array($user->id, [$transaction->customer_id, $transaction->owner_id], true);
     }
 
-    /** Admin sebagai perantara mencatat pembayaran dan refund. */
-    public function verify(User $user, Transaction $transaction): bool
+    /** Pembeli mengunggah bukti transfer. */
+    public function pay(User $user, Transaction $transaction): bool
     {
-        return $user->isAdmin();
+        return $transaction->customer_id === $user->id && $transaction->stage() === 'unpaid';
     }
 
-    /** Selama belum dibayar, semua pihak boleh membatalkan. */
+    public function viewProof(User $user, Transaction $transaction): bool
+    {
+        return $transaction->payment_proof !== null && ($user->isAdmin() || $transaction->customer_id === $user->id);
+    }
+
+    /** Admin memeriksa bukti transfer. */
+    public function verify(User $user, Transaction $transaction): bool
+    {
+        return $user->isAdmin() && $transaction->stage() === 'waiting_verification';
+    }
+
+    /** Batal hanya selama belum ada bukti transfer, supaya uang yang sudah dikirim tidak hilang jejak. */
     public function cancel(User $user, Transaction $transaction): bool
     {
-        return $transaction->payment_status === 'unpaid' && $this->view($user, $transaction);
+        return $transaction->stage() === 'unpaid' && $this->view($user, $transaction);
+    }
+
+    public function ship(User $user, Transaction $transaction): bool
+    {
+        return $transaction->owner_id === $user->id && $transaction->stage() === 'to_ship';
+    }
+
+    public function receive(User $user, Transaction $transaction): bool
+    {
+        return $transaction->customer_id === $user->id && $transaction->stage() === 'shipped';
+    }
+
+    /** Refund hanya oleh admin dan hanya sebelum barang diterima. */
+    public function refund(User $user, Transaction $transaction): bool
+    {
+        return $user->isAdmin() && in_array($transaction->stage(), ['to_ship', 'shipped'], true);
     }
 }
