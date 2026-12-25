@@ -1,0 +1,19 @@
+/* Warna PRELOVED MARKET di atas AdminLTE */
+:root { --pl-green: #2f5d50; --pl-green-dark: #234a3f; --pl-sun: #e0a030; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+a { --bs-link-color-rgb: 47, 93, 80; --bs-link-hover-color-rgb: 35, 74, 63; }
+[data-bs-theme="dark"] a { --bs-link-color-rgb: 140, 196, 178; --bs-link-hover-color-rgb: 170, 215, 200; }
+.btn-primary { --bs-btn-bg: var(--pl-green); --bs-btn-border-color: var(--pl-green); --bs-btn-hover-bg: var(--pl-green-dark); --bs-btn-hover-border-color: var(--pl-green-dark); --bs-btn-active-bg: var(--pl-green-dark); --bs-btn-active-border-color: var(--pl-green-dark); --bs-btn-disabled-bg: var(--pl-green); --bs-btn-disabled-border-color: var(--pl-green); }
+.app-sidebar { background: #1d2f29; }
+.sidebar-menu .nav-link.active { background: var(--pl-green) !important; color: #fff !important; box-shadow: inset 3px 0 0 var(--pl-sun); }
+.pagination { --bs-pagination-active-bg: var(--pl-green); --bs-pagination-active-border-color: var(--pl-green); --bs-pagination-color: var(--pl-green); }
+.stat { border-left: 3px solid var(--pl-green); }
+.stat .value { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.thumb { width: 44px; height: 44px; border-radius: .375rem; object-fit: cover; flex: none; }
+.photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.no-photo { display: flex; align-items: center; justify-content: center; background: #e6ede9; color: #6b8a80; }
+.photo.no-photo { font-size: 3rem; }
+[data-bs-theme="dark"] .no-photo { background: #2b3a35; color: #8fb0a5; }
+.stars { color: #b97a10; white-space: nowrap; }
+.offer { max-width: 32rem; }
