@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 /** Komisi platform, saldo penjual, dan pencairannya. */
 class PayoutService
 {
+    public function __construct(private Notifier $notifier) {}
+
     public static function commissionFor(float $price): float
     {
         return round($price * config('preloved.commission_percent') / 100);
@@ -54,7 +56,10 @@ class PayoutService
                 $this->fail('Jumlah melebihi saldo yang tersedia ('.Format::rupiah($this->balance($owner)['available']).').');
             }
 
-            return $owner->payouts()->create(['amount' => $amount] + $account->only('bank_name', 'account_number', 'account_holder'));
+            $payout = $owner->payouts()->create(['amount' => $amount] + $account->only('bank_name', 'account_number', 'account_holder'));
+            $this->notifier->payoutRequested($payout);
+
+            return $payout;
         });
     }
 
@@ -82,6 +87,7 @@ class PayoutService
                 $this->fail('Permintaan ini sudah diproses.');
             }
             $payout->update(['status' => $status, 'note' => $note, 'processed_by' => $admin->id, 'processed_at' => now()]);
+            $this->notifier->payoutProcessed($payout);
 
             return $payout;
         });

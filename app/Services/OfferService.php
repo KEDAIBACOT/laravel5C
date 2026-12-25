@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
  */
 class OfferService
 {
+    public function __construct(private Notifier $notifier) {}
+
     public function submit(Product $product, User $customer, float $price, ?string $message = null): Offer
     {
         return DB::transaction(function () use ($product, $customer, $price, $message) {
@@ -29,11 +31,14 @@ class OfferService
 
             $this->ensurePriceIsValid($product, $price);
 
-            return $product->offers()->create([
+            $offer = $product->offers()->create([
                 'customer_id' => $customer->id,
                 'offered_price' => $price,
                 'message' => $message,
             ]);
+            $this->notifier->offerReceived($offer);
+
+            return $offer;
         });
     }
 
@@ -47,12 +52,15 @@ class OfferService
 
             $offer->update(['status' => 'countered']);
 
-            return $offer->counters()->create([
+            $counter = $offer->counters()->create([
                 'product_id' => $offer->product_id,
                 'customer_id' => $offer->customer_id,
                 'offered_price' => $price,
                 'message' => $message,
             ]);
+            $this->notifier->offerReceived($counter);
+
+            return $counter;
         });
     }
 
@@ -65,9 +73,12 @@ class OfferService
 
             $offer->update(['status' => 'accepted']);
             $product->update(['status' => 'reserved']);
-            $product->offers()->where('status', 'pending')->update(['status' => 'rejected']);
+            foreach ($product->offers()->where('status', 'pending')->get() as $other) {
+                $other->update(['status' => 'rejected']);
+                $this->notifier->offerClosed($other, 'ditutup karena barang sudah dipesan pembeli lain');
+            }
 
-            return Transaction::create([
+            $transaction = Transaction::create([
                 'offer_id' => $offer->id,
                 'product_id' => $product->id,
                 'customer_id' => $offer->customer_id,
@@ -75,17 +86,38 @@ class OfferService
                 'final_price' => $offer->offered_price,
                 'commission' => PayoutService::commissionFor((float) $offer->offered_price),
             ]);
+            $this->notifier->transactionCreated($transaction);
+
+            return $transaction;
         });
     }
 
     public function reject(Offer $offer): void
     {
-        DB::transaction(fn () => $this->lockPendingOffer($offer)->update(['status' => 'rejected']));
+        DB::transaction(function () use ($offer) {
+            $offer = $this->lockPendingOffer($offer);
+            $offer->update(['status' => 'rejected']);
+            $this->notifier->offerClosed($offer, 'ditolak');
+        });
     }
 
     public function cancel(Offer $offer): void
     {
-        DB::transaction(fn () => $this->lockPendingOffer($offer)->update(['status' => 'cancelled']));
+        DB::transaction(function () use ($offer) {
+            $offer = $this->lockPendingOffer($offer);
+            $offer->update(['status' => 'cancelled']);
+            $this->notifier->offerWithdrawn($offer);
+        });
+    }
+
+    /** Dibatalkan sistem karena tidak dijawab sampai batas waktu. */
+    public function expire(Offer $offer): void
+    {
+        DB::transaction(function () use ($offer) {
+            $offer = $this->lockPendingOffer($offer);
+            $offer->update(['status' => 'cancelled']);
+            $this->notifier->offerClosed($offer, 'berakhir karena tidak dijawab');
+        });
     }
 
     private function lockAvailableProduct(int $id): Product

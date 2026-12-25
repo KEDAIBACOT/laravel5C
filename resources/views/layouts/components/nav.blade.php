@@ -9,6 +9,13 @@
             <li class="nav-item">
                 <button type="button" class="nav-link" id="theme-toggle" aria-label="Ganti tema terang atau gelap"><i class="bi bi-circle-half"></i></button>
             </li>
+            @php($unread = auth()->user()->unreadNotifications()->count())
+            <li class="nav-item">
+                <a href="{{ route('notifications.index') }}" class="nav-link position-relative" aria-label="Notifikasi, {{ $unread }} belum dibaca">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    @if ($unread)<span class="navbar-badge badge text-bg-warning">{{ min($unread, 99) }}</span>@endif
+                </a>
+            </li>
             <li class="nav-item dropdown">
                 <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{{ auth()->user()->name }}</button>
                 <div class="dropdown-menu dropdown-menu-end">

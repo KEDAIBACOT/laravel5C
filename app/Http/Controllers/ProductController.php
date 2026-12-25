@@ -6,6 +6,7 @@ use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Notifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -66,15 +67,20 @@ class ProductController extends Controller
         return view('products.form', $this->formData($product->load('images')));
     }
 
-    public function update(ProductRequest $request, Product $product)
+    public function update(ProductRequest $request, Product $product, Notifier $notifier)
     {
         if (! $product->isAvailable()) {
             return $this->locked($product);
         }
 
-        DB::transaction(function () use ($request, $product) {
+        DB::transaction(function () use ($request, $product, $notifier) {
+            $oldPrice = (float) $product->price;
             $product->update($request->productData());
             $this->syncImages($product, $request);
+
+            if ((float) $product->price < $oldPrice && ! $product->isHidden()) {
+                $notifier->priceDropped($product, $oldPrice);
+            }
         });
 
         return redirect()->route('products.show', $product)->with('success', 'Barang berhasil diubah.');

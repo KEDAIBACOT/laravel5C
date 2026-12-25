@@ -14,6 +14,60 @@
 - Nama  : Muhammad Ridho Jan Muhani
 - NPM   : 2410010567
 - Kelas : 5C TI Reg BJB
+
+## PRELOVED MARKET
+
+Marketplace barang bekas dengan banyak penjual. Harga setiap barang bisa ditawar.
+
+Alur utama: **cari → tawar → disetujui → bayar → kirim → terima → ulasan → pencairan dana**
+
+| Peran | Yang bisa dilakukan |
+|---|---|
+| Pembeli | Mencari dan menyimpan barang, menawar, chat, membayar, menerima barang, memberi ulasan |
+| Penjual | Mengelola barang, menjawab tawaran, mengirim barang, melihat laporan, mencairkan saldo |
+| Admin | Memeriksa bukti transfer, moderasi laporan, kategori, pengguna, pencairan dana |
+
+### Menjalankan proyek
+
+Perlu PHP 8.4.1 atau lebih baru, Composer, dan MySQL. Buat database kosong bernama `db_preloved_market`, lalu:
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+php artisan migrate:fresh --seed
+php artisan serve
+```
+
+`migrate:fresh` menghapus seluruh isi database pada `.env`. Tugas terjadwal dijalankan dengan `php artisan schedule:work`, dan test dengan `php artisan test`.
+
+### Akun demo
+
+Semua akun memakai kata sandi `password`. Akun ini hanya untuk komputer lokal.
+
+| Peran | Email |
+|---|---|
+| Admin | `admin@preloved.test` |
+| Penjual | `siti@preloved.test`, `budi@preloved.test`, `dewi@preloved.test` |
+| Pembeli | `andi@preloved.test`, `rina@preloved.test`, `fajar@preloved.test` |
+
+### Laporan progres
+
+| Assignment | Laporan |
+|---|---|
+| 1 | [P01: Database Design](docs/progress/P01-database-design.md) |
+| 2 | [P02: Migration, Model, dan Seeder](docs/progress/P02-application.md) |
+| 3 | [P03: Tampilan dengan AdminLTE](docs/progress/P03-ui.md) |
+| 4 | [P04: CRUD dan Alur Tawar-Menawar](docs/progress/P04-crud.md) |
+| 5 | [P05: Login, Hak Akses, Laporan PDF, dan Scheduler](docs/progress/P05-auth-reports-scheduler.md) |
+| 6 | [P06: Katalog Publik dan Grafik Dashboard](docs/progress/P06-catalog-and-charts.md) |
+| 7 | [P07: Bukti Transfer dan Pengiriman](docs/progress/P07-payment-and-shipping.md) |
+| 8 | [P08: Chat dan Ulasan](docs/progress/P08-chat-and-reviews.md) |
+| 9 | [P09: Wishlist dan Moderasi Laporan](docs/progress/P09-wishlist-and-moderation.md) |
+| 10 | [P10: Komisi Platform dan Pencairan Dana](docs/progress/P10-commission-and-payouts.md) |
+| 11 | [P11: Notifikasi, Peringatan Harga, dan Dokumentasi](docs/progress/P11-notifications.md) |
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

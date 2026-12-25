@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Offer;
+use App\Services\OfferService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -11,13 +12,14 @@ use Illuminate\Console\Command;
 #[Description('Batalkan tawaran yang tidak dijawab sampai batas waktu')]
 class ExpireOffers extends Command
 {
-    public function handle(): int
+    public function handle(OfferService $service): int
     {
-        $count = Offer::where('status', 'pending')
+        $expired = Offer::where('status', 'pending')
             ->where('created_at', '<', now()->subDays(config('preloved.offer_expires_days')))
-            ->update(['status' => 'cancelled']);
+            ->get();
+        $expired->each(fn ($offer) => $service->expire($offer));
 
-        $this->info("{$count} tawaran dibatalkan.");
+        $this->info("{$expired->count()} tawaran dibatalkan.");
 
         return self::SUCCESS;
     }

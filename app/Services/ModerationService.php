@@ -10,13 +10,21 @@ use Illuminate\Support\Facades\DB;
 
 class ModerationService
 {
+    public function __construct(private Notifier $notifier) {}
+
     /** Laporan benar: sembunyikan barang, batalkan tawarannya, dan tutup semua laporan terbuka. */
     public function uphold(ProductReport $report, User $admin): void
     {
         DB::transaction(function () use ($report, $admin) {
             $product = Product::lockForUpdate()->findOrFail($report->product_id);
             $product->update(['hidden_at' => now(), 'hidden_reason' => Format::label($report->reason)]);
-            $product->offers()->where('status', 'pending')->update(['status' => 'cancelled']);
+            $this->notifier->productHidden($product);
+            foreach ($product->offers()->where('status', 'pending')->get() as $offer) {
+                $offer->update(['status' => 'cancelled']);
+                if (! $offer->isFromOwner()) {
+                    $this->notifier->offerClosed($offer, 'dibatalkan karena barang disembunyikan admin');
+                }
+            }
             $this->close(ProductReport::where('product_id', $product->id), 'upheld', $admin);
         });
     }
