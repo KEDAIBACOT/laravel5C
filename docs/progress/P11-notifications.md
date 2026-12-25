@@ -19,6 +19,7 @@
 |J3|Pemberitahuan harga turun untuk pembeli yang menyimpan barang di wishlist|✅|
 |J4|Notifikasi untuk tawaran kedaluwarsa dan barang yang disembunyikan admin|✅|
 |J5|README: fitur, cara menjalankan, akun demo, dan tautan laporan tiap fase|✅|
+|J6|Pembaruan paket yang punya celah keamanan (Laravel 13.49, Symfony 8.2, Guzzle 8.8)|✅|
 
 ## 2. Keputusan desain
 
