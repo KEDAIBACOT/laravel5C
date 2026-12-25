@@ -13,6 +13,22 @@
             </div>
         @endforeach
     </div>
+    <div class="row g-3 mb-3">
+        @foreach (['monthly' => (auth()->user()->isCustomer() ? 'Belanja' : 'Penjualan').' enam bulan terakhir', 'byCategory' => (auth()->user()->isCustomer() ? 'Barang dibeli' : 'Barang terjual').' per kategori'] as $id => $title)
+            <div class="col-xl-6">
+                <div class="card h-100">
+                    <div class="card-header"><h2 class="card-title fs-6 fw-semibold">{{ $title }}</h2></div>
+                    <div class="card-body">
+                        @if ($$id->sum() > 0)
+                            <div style="height: 240px"><canvas id="chart-{{ $id }}" role="img" aria-label="{{ $title }}: {{ $$id->map(fn ($v, $k) => $k.' '.($id === 'monthly' ? Format::rupiah($v) : $v))->implode(', ') }}"></canvas></div>
+                        @else
+                            <p class="text-body-secondary mb-0">Belum ada transaksi lunas.</p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
     <div class="row g-3">
         <div class="col-xl-6">
             <div class="card h-100">
@@ -58,3 +74,31 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+    <script src="{{ asset('dist/js/chart.min.js') }}"></script>
+    <script>
+        (() => {
+            const rupiah = value => 'Rp' + Number(value).toLocaleString('id-ID');
+            const draw = (id, data, money) => {
+                const canvas = document.getElementById('chart-' + id);
+                if (!canvas) return;
+                const axis = money ? 'x' : 'y';
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: { labels: Object.keys(data), datasets: [{ data: Object.values(data), backgroundColor: '#4c8a78', borderRadius: 4, maxBarThickness: 36 }] },
+                    options: {
+                        indexAxis: axis,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => money ? rupiah(item.raw) : item.raw + ' barang' } } },
+                        scales: {
+                            [axis]: { grid: { display: false }, ticks: { color: '#7c8a85' } },
+                            [money ? 'y' : 'x']: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.2)' }, ticks: { color: '#7c8a85', precision: 0, callback: value => money ? rupiah(value) : value } },
+                        },
+                    },
+                });
+            };
+            draw('monthly', @json($monthly), true);
+            draw('byCategory', @json($byCategory), false);
+        })();
+    </script>
+@endpush

@@ -61,6 +61,12 @@ class Product extends Model
         return $this->hasMany(Message::class);
     }
 
+    /** Barang yang tampil di katalog publik. */
+    public function scopeListed(Builder $query): Builder
+    {
+        return $query->where('status', 'available');
+    }
+
     public function isAvailable(): bool
     {
         return $this->status === 'available';

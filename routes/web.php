@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OfferController;
@@ -10,9 +11,12 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/barang/{product}', [CatalogController::class, 'show'])->name('catalog.show');
+Route::get('/penjual/{user}', [CatalogController::class, 'seller'])->name('catalog.seller');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -30,6 +34,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 
     Route::resource('products', ProductController::class);
+
+    // Tamu diarahkan ke login dulu, lalu kembali ke halaman barang.
+    Route::get('/barang/{product}/tawar', fn (Product $product) => redirect()->to(route('catalog.show', $product).'#tawar'))->name('catalog.offer');
 
     Route::resource('offers', OfferController::class)->only('index', 'show');
     Route::post('/products/{product}/offers', [OfferController::class, 'store'])->name('offers.store');

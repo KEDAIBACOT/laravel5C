@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Services\SalesStatistics;
 use App\Support\Format;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, SalesStatistics $statistics)
     {
         $user = $request->user();
         $waiting = $user->offersAwaitingReply();
@@ -24,6 +25,8 @@ class DashboardController extends Controller
                 ['Belum dibayar', $transactions()->where('payment_status', 'unpaid')->count(), 'transactions.index'],
                 [$user->isCustomer() ? 'Total belanja' : 'Nilai penjualan', Format::rupiah($transactions()->where('payment_status', 'paid')->sum('final_price')), 'transactions.index'],
             ],
+            'monthly' => $statistics->monthly($user),
+            'byCategory' => $statistics->byCategory($user),
             'pendingOffers' => $waiting->take(5),
             'latestTransactions' => $transactions()->with('product')->latest('id')->take(5)->get(),
         ]);

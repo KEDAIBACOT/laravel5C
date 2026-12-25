@@ -3,6 +3,7 @@
     // [route, pola aktif, ikon, label, peran yang boleh (kosong = semua)]
     $menu = [
         ['dashboard', 'dashboard', 'speedometer2', 'Dashboard'],
+        ['catalog.index', 'catalog.*', 'shop', 'Katalog'],
         ['products.index', 'products.*', 'box-seam', $user->isOwner() ? 'Barang saya' : 'Barang', ['admin', 'owner']],
         ['categories.index', 'categories.*', 'tags', 'Kategori', ['admin']],
         ['offers.index', 'offers.*', 'chat-square-quote', 'Tawaran'],
