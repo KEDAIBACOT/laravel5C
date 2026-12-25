@@ -18,7 +18,10 @@
             </p>
             {{-- tindakan --}}
             @if (auth()->user()?->isCustomer())
-                <p><a href="{{ route('messages.show', [$product, $product->owner]) }}" class="btn btn-outline-secondary"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tanya penjual</a></p>
+                <p><a href="{{ route('messages.show', [$product, $product->owner]) }}" class="btn btn-outline-secondary"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tanya penjual</a>
+                    <button form="wishlist" class="btn btn-outline-secondary"><i class="bi bi-heart{{ $isSaved ? '-fill' : '' }}" aria-hidden="true"></i> {{ $isSaved ? 'Hapus dari wishlist' : 'Simpan ke wishlist' }}</button>
+                </p>
+                <form id="wishlist" method="post" action="{{ route('wishlist.toggle', $product) }}">@csrf</form>
             @endif
             <div id="tawar">
                 @guest
@@ -39,6 +42,22 @@
             </div>
         </div>
     </div>
+    @can('report', $product)
+        <details class="mt-4" style="max-width: 32rem">
+            <summary class="text-body-secondary">Laporkan barang ini</summary>
+            <form method="post" action="{{ route('product-reports.store', $product) }}" class="d-grid gap-3 mt-3">
+                @csrf
+                <div>
+                    <label for="reason" class="form-label">Alasan</label>
+                    <select id="reason" name="reason" class="form-select">
+                        @foreach (\App\Models\ProductReport::REASONS as $reason)<option value="{{ $reason }}" @selected(old('reason') === $reason)>{{ Format::label($reason) }}</option>@endforeach
+                    </select>
+                </div>
+                <div><x-input name="description" label="Keterangan" maxlength="500" help="Wajib diisi jika memilih Lainnya." /></div>
+                <div><button class="btn btn-outline-danger">Kirim laporan</button></div>
+            </form>
+        </details>
+    @endcan
     @if ($similar->isNotEmpty())
         <h2 class="fs-5 mt-5 mb-3">Barang serupa</h2>
         <div class="catalog">@foreach ($similar as $item)<x-product-card :product="$item" />@endforeach</div>

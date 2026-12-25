@@ -33,6 +33,7 @@ return [
     'numeric' => ':Attribute harus berupa angka.',
     'regex' => 'Format :attribute tidak valid.',
     'required' => ':Attribute wajib diisi.',
+    'required_if' => ':Attribute wajib diisi.',
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah dipakai.',
     'uploaded' => ':Attribute gagal diunggah.',

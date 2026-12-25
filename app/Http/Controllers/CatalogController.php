@@ -46,12 +46,16 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
+        $user = $request->user();
+        abort_if($product->isHidden() && ! $user?->can('manage', $product), 404);
+
         return view('catalog.show', [
             'product' => $product->load('category', 'owner', 'images', 'primaryImage'),
             'rating' => $product->owner->receivedReviews()->avg('rating'),
             'reviewCount' => $product->owner->receivedReviews()->count(),
+            'isSaved' => $user?->wishlist()->whereKey($product->id)->exists() ?? false,
             'similar' => Product::listed()->with('category', 'owner', 'primaryImage')
                 ->where('category_id', $product->category_id)->whereKeyNot($product->id)->latest()->take(4)->get(),
         ]);

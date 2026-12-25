@@ -23,7 +23,7 @@ class Product extends Model
 
     protected function casts(): array
     {
-        return ['price' => 'decimal:2'];
+        return ['price' => 'decimal:2', 'hidden_at' => 'datetime'];
     }
 
     public function owner(): BelongsTo
@@ -64,12 +64,23 @@ class Product extends Model
     /** Barang yang tampil di katalog publik. */
     public function scopeListed(Builder $query): Builder
     {
-        return $query->where('status', 'available');
+        return $query->where('status', 'available')->whereNull('hidden_at');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ProductReport::class);
     }
 
     public function isAvailable(): bool
     {
         return $this->status === 'available';
+    }
+
+    /** Disembunyikan admin karena melanggar ketentuan. */
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
     }
 
     /** Data yang boleh dilihat pengguna: admin melihat semua, lainnya hanya miliknya. */

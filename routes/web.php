@@ -7,11 +7,13 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WishlistController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +62,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('reviews', ReviewController::class)->only('index');
     Route::post('/transactions/{transaction}/review', [ReviewController::class, 'store'])->name('reviews.store');
 
+    Route::post('/products/{product}/report', [ProductReportController::class, 'store'])->middleware('throttle:10,1')->name('product-reports.store');
+
+    Route::middleware('role:customer')->group(function () {
+        Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+        Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    });
+
     Route::middleware('role:owner,customer')->group(function () {
         Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
         Route::get('/messages/{product}/{user}', [MessageController::class, 'show'])->name('messages.show');
@@ -75,6 +84,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::resource('categories', CategoryController::class)->except('show');
         Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+        Route::get('/product-reports', [ProductReportController::class, 'index'])->name('product-reports.index');
+        Route::patch('/product-reports/{report}/uphold', [ProductReportController::class, 'uphold'])->name('product-reports.uphold');
+        Route::patch('/product-reports/{report}/dismiss', [ProductReportController::class, 'dismiss'])->name('product-reports.dismiss');
+        Route::patch('/products/{product}/restore', [ProductReportController::class, 'restore'])->name('products.restore');
         Route::resource('users', UserController::class)->except('show');
     });
 });

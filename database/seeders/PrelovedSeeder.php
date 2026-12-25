@@ -77,6 +77,10 @@ class PrelovedSeeder extends Seeder
             }
         }
 
+        // Contoh wishlist dan laporan yang perlu diperiksa admin.
+        $customers[0]->wishlist()->attach([$products[4]->id, $products[11]->id]);
+        $products[5]->reports()->create(['reporter_id' => $customers[1]->id, 'reason' => 'counterfeit', 'description' => 'Logonya terlihat berbeda dari yang asli.']);
+
         // Contoh percakapan pada barang pertama.
         $products[0]->messages()->createMany([
             ['sender_id' => $customers[0]->id, 'receiver_id' => $products[0]->owner_id, 'body' => 'Halo, laptopnya masih ada?', 'read_at' => now(), 'created_at' => now()->subHours(3)],

@@ -91,6 +91,10 @@ class OfferService
     {
         $product = Product::lockForUpdate()->findOrFail($id);
 
+        if ($product->isHidden()) {
+            $this->fail('Barang ini sedang disembunyikan oleh admin.');
+        }
+
         if (! $product->isAvailable()) {
             $this->fail('Barang ini sudah dipesan atau terjual.');
         }

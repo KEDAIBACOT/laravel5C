@@ -6,11 +6,13 @@
         ['catalog.index', 'catalog.*', 'shop', 'Katalog'],
         ['products.index', 'products.*', 'box-seam', $user->isOwner() ? 'Barang saya' : 'Barang', ['admin', 'owner']],
         ['categories.index', 'categories.*', 'tags', 'Kategori', ['admin']],
+        ['wishlist.index', 'wishlist.*', 'heart', 'Wishlist', ['customer']],
         ['offers.index', 'offers.*', 'chat-square-quote', 'Tawaran'],
         ['transactions.index', 'transactions.*', 'receipt', 'Transaksi'],
         ['messages.index', 'messages.*', 'chat-dots', 'Pesan', ['owner', 'customer'], $user->unreadMessageCount()],
         ['reviews.index', 'reviews.*', 'star', 'Ulasan'],
         ['reports.index', 'reports.*', 'file-earmark-pdf', 'Laporan', ['admin', 'owner']],
+        ['product-reports.index', 'product-reports.*', 'flag', 'Moderasi', ['admin'], $user->isAdmin() ? \App\Models\ProductReport::where('status', 'open')->count() : 0],
         ['users.index', 'users.*', 'people', 'Pengguna', ['admin']],
     ];
 @endphp

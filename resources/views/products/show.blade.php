@@ -9,6 +9,14 @@
     @endcan
 @endsection
 @section('content')
+    @if ($product->isHidden())
+        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Barang ini disembunyikan dari katalog sejak {{ Format::date($product->hidden_at) }}. Alasan: {{ $product->hidden_reason }}.</span>
+            @if (auth()->user()->isAdmin())
+                <x-confirm id="tampilkan" :action="route('products.restore', $product)" label="Tampilkan lagi" title="Tampilkan barang ini lagi?" button="btn-sm btn-outline-secondary">Barang akan muncul kembali di katalog.</x-confirm>
+            @endif
+        </div>
+    @endif
     <div class="row g-3">
         <div class="col-lg-5">
             @include('products.gallery')

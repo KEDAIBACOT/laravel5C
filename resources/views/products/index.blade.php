@@ -34,7 +34,7 @@
                             </td>
                             <td>{{ $product->owner->name }}</td>
                             <td>{{ Format::label($product->condition) }}</td>
-                            <td><x-status :value="$product->status" /></td>
+                            <td><x-status :value="$product->status" /> @if ($product->isHidden())<span class="badge text-bg-danger">Disembunyikan</span>@endif</td>
                             <td class="num">{{ Format::rupiah($product->price) }}</td>
                         </tr>
                     @empty

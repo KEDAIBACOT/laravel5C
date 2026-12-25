@@ -21,6 +21,11 @@ class ProductPolicy
     /** Hanya pembeli yang boleh menawar. */
     public function offer(User $user, Product $product): bool
     {
-        return $user->isCustomer() && $product->isAvailable();
+        return $user->isCustomer() && $product->isAvailable() && ! $product->isHidden();
+    }
+
+    public function report(User $user, Product $product): bool
+    {
+        return ! $user->isAdmin() && $product->owner_id !== $user->id;
     }
 }
