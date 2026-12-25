@@ -1,9 +1,15 @@
 @extends('layouts.app')
 @section('title', $product->name)
+@section('actions')
+    @if ($product->isAvailable())
+        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary">Ubah</a>
+    @endif
+    <x-confirm id="hapus-barang" :action="route('products.destroy', $product)" method="delete" label="Hapus" title="Hapus {{ $product->name }}?" button="btn-outline-danger">Foto, tawaran, dan pesan barang ini ikut terhapus. Tindakan ini tidak dapat dibatalkan.</x-confirm>
+@endsection
 @section('content')
     <div class="row g-3">
         <div class="col-lg-5">
-            <div class="card overflow-hidden"><x-product-photo :product="$product" /></div>
+            @include('products.gallery')
         </div>
         <div class="col-lg-7">
             <div class="card h-100">
@@ -20,6 +26,26 @@
                 </div>
             </div>
         </div>
+        @if ($product->isAvailable())
+            <div class="col-12">
+                <form method="post" action="{{ route('offers.store', $product) }}" class="card">
+                    @csrf
+                    <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Ajukan tawaran</h2></div>
+                    <div class="card-body row g-3">
+                        <div class="col-md-4">
+                            <label for="customer_id" class="form-label">Pembeli</label>
+                            <select id="customer_id" name="customer_id" class="form-select" required>
+                                @foreach ($customers as $customer)
+                                    <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>{{ $customer->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @include('offers.fields', ['max' => $product->price])
+                        <div class="col-12"><button class="btn btn-primary">Kirim tawaran</button></div>
+                    </div>
+                </form>
+            </div>
+        @endif
         <div class="col-12">
             <div class="card">
                 <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Tawaran untuk barang ini</h2></div>

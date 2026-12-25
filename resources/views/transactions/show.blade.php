@@ -21,7 +21,19 @@
             </div>
         </div>
         <div class="col-lg-5">
-            {{-- panel tindakan --}}
+            @if (in_array($transaction->payment_status, ['unpaid', 'paid']))
+                <div class="card mb-3">
+                    <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Tindakan</h2></div>
+                    <div class="card-body d-flex flex-wrap gap-2">
+                        @if ($transaction->payment_status === 'unpaid')
+                            <x-confirm id="lunas" :action="route('transactions.pay', $transaction)" label="Catat lunas" title="Catat pembayaran lunas?" button="btn-primary">Status barang berubah menjadi terjual.</x-confirm>
+                            <x-confirm id="gagal" :action="route('transactions.fail', $transaction)" label="Batalkan transaksi" title="Batalkan transaksi ini?" button="btn-outline-danger">Barang akan tersedia kembali untuk pembeli lain.</x-confirm>
+                        @else
+                            <x-confirm id="refund" :action="route('transactions.refund', $transaction)" label="Kembalikan dana" title="Kembalikan dana ke pembeli?" button="btn-outline-danger">Barang akan tersedia kembali untuk pembeli lain.</x-confirm>
+                        @endif
+                    </div>
+                </div>
+            @endif
             @if ($transaction->review)
                 <div class="card">
                     <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Ulasan pembeli</h2></div>
