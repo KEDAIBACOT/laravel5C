@@ -12,6 +12,7 @@
                         <dt class="col-sm-4">Barang</dt><dd class="col-sm-8"><a href="{{ route('products.show', $transaction->product) }}">{{ $transaction->product->name }}</a></dd>
                         <dt class="col-sm-4">Harga awal</dt><dd class="col-sm-8">{{ Format::rupiah($transaction->product->price) }}</dd>
                         <dt class="col-sm-4">Harga akhir</dt><dd class="col-sm-8 fw-semibold">{{ Format::rupiah($transaction->final_price) }}</dd>
+                        @if (auth()->id() !== $transaction->customer_id)<dt class="col-sm-4">Komisi platform</dt><dd class="col-sm-8">{{ Format::rupiah($transaction->commission) }}</dd>@endif
                         <dt class="col-sm-4">Pembeli</dt><dd class="col-sm-8">{{ $transaction->customer->name }}</dd>
                         <dt class="col-sm-4">Penjual</dt><dd class="col-sm-8">{{ $transaction->owner->name }}</dd>
                         <dt class="col-sm-4">Metode</dt><dd class="col-sm-8">{{ Format::label($transaction->payment_method) }}</dd>

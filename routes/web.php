@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OfferController;
+use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReportController;
 use App\Http\Controllers\ProfileController;
@@ -78,10 +79,20 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,owner')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/transactions', [ReportController::class, 'transactions'])->name('reports.transactions');
+        Route::get('/reports/transactions.csv', [ReportController::class, 'transactionsCsv'])->name('reports.transactions.csv');
+        Route::get('/payouts', [PayoutController::class, 'index'])->name('payouts.index');
+        Route::get('/payouts/export', [PayoutController::class, 'export'])->name('payouts.export');
         Route::get('/reports/products', [ReportController::class, 'products'])->name('reports.products');
     });
 
+    Route::middleware('role:owner')->group(function () {
+        Route::put('/payouts/account', [PayoutController::class, 'account'])->name('payouts.account');
+        Route::post('/payouts', [PayoutController::class, 'store'])->name('payouts.store');
+    });
+
     Route::middleware('role:admin')->group(function () {
+        Route::patch('/payouts/{payout}/transfer', [PayoutController::class, 'transfer'])->name('payouts.transfer');
+        Route::patch('/payouts/{payout}/decline', [PayoutController::class, 'decline'])->name('payouts.decline');
         Route::resource('categories', CategoryController::class)->except('show');
         Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
         Route::get('/product-reports', [ProductReportController::class, 'index'])->name('product-reports.index');

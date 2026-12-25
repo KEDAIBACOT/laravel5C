@@ -28,6 +28,7 @@ class Transaction extends Model
     {
         return [
             'final_price' => 'decimal:2',
+            'commission' => 'decimal:2',
             'paid_at' => 'datetime',
             'proof_uploaded_at' => 'datetime',
             'shipped_at' => 'datetime',

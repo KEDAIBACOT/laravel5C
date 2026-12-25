@@ -73,6 +73,7 @@ class OfferService
                 'customer_id' => $offer->customer_id,
                 'owner_id' => $product->owner_id,
                 'final_price' => $offer->offered_price,
+                'commission' => PayoutService::commissionFor((float) $offer->offered_price),
             ]);
         });
     }

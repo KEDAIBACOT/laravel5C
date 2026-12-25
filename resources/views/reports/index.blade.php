@@ -9,7 +9,10 @@
                     <div class="col-sm-6"><x-input name="from" label="Dari tanggal" type="date" :value="now()->startOfMonth()->toDateString()" required /></div>
                     <div class="col-sm-6"><x-input name="to" label="Sampai tanggal" type="date" :value="now()->toDateString()" required /></div>
                 </div>
-                <div class="card-footer"><button class="btn btn-primary">Cetak PDF</button></div>
+                <div class="card-footer d-flex gap-2">
+                    <button class="btn btn-primary">Cetak PDF</button>
+                    <button class="btn btn-outline-secondary" formaction="{{ route('reports.transactions.csv') }}">Unduh CSV</button>
+                </div>
             </form>
         </div>
         <div class="col-lg-6">

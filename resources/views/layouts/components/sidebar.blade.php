@@ -11,6 +11,7 @@
         ['transactions.index', 'transactions.*', 'receipt', 'Transaksi'],
         ['messages.index', 'messages.*', 'chat-dots', 'Pesan', ['owner', 'customer'], $user->unreadMessageCount()],
         ['reviews.index', 'reviews.*', 'star', 'Ulasan'],
+        ['payouts.index', 'payouts.*', 'wallet2', $user->isAdmin() ? 'Pencairan dana' : 'Saldo', ['admin', 'owner'], $user->isAdmin() ? \App\Models\Payout::where('status', 'requested')->count() : 0],
         ['reports.index', 'reports.*', 'file-earmark-pdf', 'Laporan', ['admin', 'owner']],
         ['product-reports.index', 'product-reports.*', 'flag', 'Moderasi', ['admin'], $user->isAdmin() ? \App\Models\ProductReport::where('status', 'open')->count() : 0],
         ['users.index', 'users.*', 'people', 'Pengguna', ['admin']],

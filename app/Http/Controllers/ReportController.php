@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Support\Csv;
 use App\Support\Format;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -32,6 +33,19 @@ class ReportController extends Controller
             'period' => Format::date($from).' - '.Format::date($to),
             'printedBy' => $request->user()->name,
         ])->setPaper('a4', 'landscape')->stream('laporan-transaksi.pdf');
+    }
+
+    public function transactionsCsv(Request $request)
+    {
+        [$from, $to] = $this->period($request);
+        $rows = Transaction::visibleTo($request->user())->with('product', 'customer', 'owner')
+            ->whereBetween('created_at', [$from, $to])->orderBy('id')->lazy()
+            ->map(fn ($t) => [
+                $t->code(), $t->created_at->format('Y-m-d H:i'), $t->product->name, $t->customer->name, $t->owner->name,
+                Format::label($t->stage()), (float) $t->final_price, (float) $t->commission, (float) $t->final_price - (float) $t->commission,
+            ]);
+
+        return Csv::download('transaksi.csv', ['No.', 'Tanggal', 'Barang', 'Pembeli', 'Penjual', 'Status', 'Harga akhir', 'Komisi', 'Diterima penjual'], $rows);
     }
 
     public function products(Request $request)

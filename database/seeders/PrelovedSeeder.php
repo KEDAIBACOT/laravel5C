@@ -7,6 +7,7 @@ use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\PayoutService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -77,6 +78,12 @@ class PrelovedSeeder extends Seeder
             }
         }
 
+        // Rekening penjual dan satu permintaan pencairan yang menunggu admin.
+        foreach ($owners as $i => $owner) {
+            $owner->bankAccount()->create(['bank_name' => 'Bank Contoh', 'account_number' => '000000000'.$i, 'account_holder' => $owner->name]);
+        }
+        app(PayoutService::class)->request($owners[0], 100000);
+
         // Contoh wishlist dan laporan yang perlu diperiksa admin.
         $customers[0]->wishlist()->attach([$products[4]->id, $products[11]->id]);
         $products[5]->reports()->create(['reporter_id' => $customers[1]->id, 'reason' => 'counterfeit', 'description' => 'Logonya terlihat berbeda dari yang asli.']);
@@ -120,6 +127,7 @@ class PrelovedSeeder extends Seeder
             'customer_id' => $customer->id,
             'owner_id' => $product->owner_id,
             'final_price' => $price,
+            'commission' => PayoutService::commissionFor($price),
             'payment_status' => $status,
             'paid_at' => $status === 'unpaid' ? null : $date,
             'shipping_address' => $status === 'unpaid' ? null : 'Jl. Contoh No. 1, Banjarbaru',
