@@ -9,6 +9,14 @@
             <li class="nav-item">
                 <button type="button" class="nav-link" id="theme-toggle" aria-label="Ganti tema terang atau gelap"><i class="bi bi-circle-half"></i></button>
             </li>
+            <li class="nav-item dropdown">
+                <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{{ auth()->user()->name }}</button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <span class="dropdown-item-text text-body-secondary">{{ Format::label(auth()->user()->role) }}</span>
+                    <a class="dropdown-item" href="{{ route('profile.edit') }}">Profil</a>
+                    <form method="post" action="{{ route('logout') }}">@csrf<button class="dropdown-item">Keluar</button></form>
+                </div>
+            </li>
         </ul>
     </div>
 </nav>

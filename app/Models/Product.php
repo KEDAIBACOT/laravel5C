@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,5 +64,11 @@ class Product extends Model
     public function isAvailable(): bool
     {
         return $this->status === 'available';
+    }
+
+    /** Data yang boleh dilihat pengguna: admin melihat semua, lainnya hanya miliknya. */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->isAdmin() ? $query : $query->where('owner_id', $user->id);
     }
 }

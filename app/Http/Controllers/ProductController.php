@@ -8,13 +8,14 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Product::with('category', 'owner', 'primaryImage')
+        $products = Product::visibleTo($request->user())->with('category', 'owner', 'primaryImage')
             ->when($request->string('q')->trim()->value(), fn ($query, $q) => $query->where('name', 'like', "%{$q}%"))
             ->when($request->input('category'), fn ($query, $id) => $query->where('category_id', $id))
             ->when($request->input('status'), fn ($query, $status) => $query->where('status', $status))
@@ -27,6 +28,8 @@ class ProductController extends Controller
 
     public function create()
     {
+        Gate::authorize('create', Product::class);
+
         return view('products.form', $this->formData(new Product));
     }
 
@@ -42,17 +45,20 @@ class ProductController extends Controller
         return redirect()->route('products.show', $product)->with('success', 'Barang berhasil ditambahkan.');
     }
 
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
+        $user = $request->user();
+
         return view('products.show', [
             'product' => $product->load('category', 'owner', 'images', 'primaryImage'),
-            'offers' => $product->offers()->with('customer', 'product', 'parent')->latest('id')->get(),
-            'customers' => User::where('role', 'customer')->orderBy('name')->get(),
+            'offers' => $product->offers()->visibleTo($user)->with('customer', 'product', 'parent')->latest('id')->get(),
         ]);
     }
 
     public function edit(Product $product)
     {
+        Gate::authorize('manage', $product);
+
         if (! $product->isAvailable()) {
             return $this->locked($product);
         }
@@ -76,6 +82,8 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        Gate::authorize('manage', $product);
+
         if ($product->transactions()->exists()) {
             return back()->withErrors(['product' => 'Barang yang sudah punya transaksi tidak dapat dihapus.']);
         }

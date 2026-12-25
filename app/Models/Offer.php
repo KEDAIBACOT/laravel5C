@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -92,5 +93,13 @@ class Offer extends Model
         }
 
         return $thread;
+    }
+
+    /** Data yang boleh dilihat pengguna: admin melihat semua, lainnya hanya miliknya. */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->isAdmin() ? $query : $query->where(fn ($w) => $w
+            ->where('customer_id', $user->id)
+            ->orWhereRelation('product', 'owner_id', $user->id));
     }
 }

@@ -35,16 +35,22 @@
                 <div class="card mt-3">
                     <div class="card-header"><h3 class="card-title fs-6 fw-semibold">Giliran {{ $last->isFromOwner() ? 'pembeli' : 'penjual' }} menjawab {{ Format::rupiah($last->offered_price) }}</h3></div>
                     <div class="card-body">
-                        <div class="d-flex flex-wrap gap-2 mb-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            @can('respond', $last)
                             <x-confirm id="setujui" :action="route('offers.accept', $last)" label="Setujui" title="Setujui harga {{ Format::rupiah($last->offered_price) }}?" button="btn-primary">Barang akan dipesan untuk {{ $offer->customer->name }} dan tawaran lain otomatis ditolak.</x-confirm>
                             <x-confirm id="tolak" :action="route('offers.reject', $last)" label="Tolak" title="Tolak tawaran ini?" button="btn-outline-danger">Negosiasi ini akan ditutup.</x-confirm>
-                            <x-confirm id="batal" :action="route('offers.cancel', $last)" label="Batalkan" title="Batalkan tawaran ini?" button="btn-outline-secondary">Tawaran ditarik oleh pengirimnya.</x-confirm>
+                            @endcan
+                            @can('cancel', $last)
+                            <x-confirm id="batal" :action="route('offers.cancel', $last)" label="Batalkan" title="Batalkan tawaran ini?" button="btn-outline-secondary">Tawaran akan ditarik dan negosiasi ditutup.</x-confirm>
+                            @endcan
                         </div>
-                        <form method="post" action="{{ route('offers.counter', $last) }}" class="row g-3">
+                        @can('respond', $last)
+                        <form method="post" action="{{ route('offers.counter', $last) }}" class="row g-3 mt-1">
                             @csrf
                             @include('offers.fields', ['max' => $offer->product->price])
                             <div class="col-12"><button class="btn btn-outline-primary">Kirim penawaran balik</button></div>
                         </form>
+                        @endcan
                     </div>
                 </div>
             @endif

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 #[Fillable(['name', 'email', 'password', 'phone', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -64,6 +65,15 @@ class User extends Authenticatable
     public function receivedReviews(): HasMany
     {
         return $this->hasMany(Review::class, 'reviewee_id');
+    }
+
+    /** Tawaran yang sedang menunggu jawaban dari pengguna ini. */
+    public function offersAwaitingReply(): Collection
+    {
+        return Offer::visibleTo($this)->where('status', 'pending')
+            ->with('product', 'customer', 'parent')->latest('id')->get()
+            ->filter(fn (Offer $offer) => $this->isAdmin() || $offer->responderId() === $this->id)
+            ->values();
     }
 
     public function isAdmin(): bool

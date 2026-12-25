@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaction;
 use App\Services\TransactionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TransactionController extends Controller
 {
@@ -12,7 +13,7 @@ class TransactionController extends Controller
 
     public function index(Request $request)
     {
-        $transactions = Transaction::with('product', 'customer', 'owner')
+        $transactions = Transaction::visibleTo($request->user())->with('product', 'customer', 'owner')
             ->when($request->string('q')->trim()->value(), fn ($query, $q) => $query->where(fn ($w) => $w
                 ->whereRelation('product', 'name', 'like', "%{$q}%")
                 ->orWhereRelation('customer', 'name', 'like', "%{$q}%")
@@ -27,6 +28,8 @@ class TransactionController extends Controller
 
     public function show(Transaction $transaction)
     {
+        Gate::authorize('view', $transaction);
+
         return view('transactions.show', [
             'transaction' => $transaction->load('product', 'customer', 'owner', 'offer', 'review'),
         ]);
@@ -34,6 +37,7 @@ class TransactionController extends Controller
 
     public function pay(Transaction $transaction)
     {
+        Gate::authorize('verify', $transaction);
         $this->transactions->markPaid($transaction);
 
         return back()->with('success', 'Pembayaran dicatat lunas.');
@@ -41,6 +45,7 @@ class TransactionController extends Controller
 
     public function fail(Transaction $transaction)
     {
+        Gate::authorize('cancel', $transaction);
         $this->transactions->markFailed($transaction);
 
         return back()->with('success', 'Transaksi dibatalkan. Barang tersedia kembali.');
@@ -48,6 +53,7 @@ class TransactionController extends Controller
 
     public function refund(Transaction $transaction)
     {
+        Gate::authorize('verify', $transaction);
         $this->transactions->refund($transaction);
 
         return back()->with('success', 'Dana dikembalikan. Barang tersedia kembali.');

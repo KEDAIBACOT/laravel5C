@@ -12,6 +12,23 @@ class ProductRequest extends FormRequest
 {
     public const MAX_IMAGES = 5;
 
+    public function authorize(): bool
+    {
+        $product = $this->route('product');
+
+        return $product
+            ? $this->user()->can('manage', $product)
+            : $this->user()->can('create', Product::class);
+    }
+
+    /** Penjual selalu menjual atas namanya sendiri. Hanya admin yang boleh memilih penjual. */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->user()->isAdmin()) {
+            $this->merge(['owner_id' => $this->user()->id]);
+        }
+    }
+
     public function rules(): array
     {
         return [

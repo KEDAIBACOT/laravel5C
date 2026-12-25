@@ -16,6 +16,7 @@
                 </select>
             </div>
             <div class="col-md-4"><x-input name="price" label="Harga (Rp)" type="number" min="1000" step="1" :value="$product->price ? (int) $product->price : null" required /></div>
+            @if (auth()->user()->isAdmin())
             <div class="col-md-4">
                 <label for="owner_id" class="form-label">Penjual</label>
                 <select id="owner_id" name="owner_id" class="form-select @error('owner_id') is-invalid @enderror" required>
@@ -25,6 +26,7 @@
                     @endforeach
                 </select>
             </div>
+            @endif
             <fieldset class="col-md-4">
                 <legend class="form-label fs-6">Kondisi</legend>
                 @foreach (\App\Models\Product::CONDITIONS as $condition)

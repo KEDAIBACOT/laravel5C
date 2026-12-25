@@ -16,6 +16,12 @@ class PrelovedCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->admin()->create());
+    }
+
     private function form(array $override = []): array
     {
         return $override + [
@@ -84,30 +90,30 @@ class PrelovedCrudTest extends TestCase
         $product = Product::factory()->create();
         $customer = User::factory()->create();
 
-        $this->post("/products/{$product->id}/offers", ['customer_id' => $customer->id, 'offered_price' => 100000])->assertSessionHasNoErrors();
-        $this->post("/products/{$product->id}/offers", ['customer_id' => $customer->id, 'offered_price' => 110000])->assertSessionHasErrors('offered_price');
+        $this->actingAs($customer)->post("/products/{$product->id}/offers", ['offered_price' => 100000])->assertSessionHasNoErrors();
+        $this->post("/products/{$product->id}/offers", ['offered_price' => 110000])->assertSessionHasErrors('offered_price');
 
         $offer = Offer::sole();
-        $this->post("/offers/{$offer->id}/counter", ['offered_price' => 170000, 'message' => 'Segini ya']);
+        $this->actingAs($product->owner)->post("/offers/{$offer->id}/counter", ['offered_price' => 170000, 'message' => 'Segini ya']);
         $counter = $offer->counters()->sole();
         $this->get("/offers/{$counter->id}")->assertSee('Giliran pembeli menjawab');
 
-        $this->patch("/offers/{$counter->id}/accept");
+        $this->actingAs($customer)->patch("/offers/{$counter->id}/accept");
         $transaction = Transaction::sole();
         $this->assertSame('170000.00', $transaction->final_price);
 
-        $this->patch("/transactions/{$transaction->id}/pay");
+        $this->actingAs(User::factory()->admin()->create())->patch("/transactions/{$transaction->id}/pay");
         $this->assertSame('sold', $product->fresh()->status);
         $this->assertNotNull($transaction->fresh()->paid_at);
-        $this->patch("/transactions/{$transaction->id}/fail")->assertSessionHasErrors('payment_status');
+        $this->patch("/transactions/{$transaction->id}/pay")->assertSessionHasErrors('payment_status');
     }
 
     public function test_offer_can_be_rejected_or_cancelled(): void
     {
         [$a, $b] = Offer::factory(2)->create();
 
-        $this->patch("/offers/{$a->id}/reject");
-        $this->patch("/offers/{$b->id}/cancel");
+        $this->actingAs($a->product->owner)->patch("/offers/{$a->id}/reject");
+        $this->actingAs($b->customer)->patch("/offers/{$b->id}/cancel");
 
         $this->assertSame('rejected', $a->fresh()->status);
         $this->assertSame('cancelled', $b->fresh()->status);

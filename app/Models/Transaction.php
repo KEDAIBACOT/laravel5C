@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,5 +58,13 @@ class Transaction extends Model
     public function code(): string
     {
         return 'TRX-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /** Data yang boleh dilihat pengguna: admin melihat semua, lainnya hanya miliknya. */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->isAdmin() ? $query : $query->where(fn ($w) => $w
+            ->where('customer_id', $user->id)
+            ->orWhere('owner_id', $user->id));
     }
 }

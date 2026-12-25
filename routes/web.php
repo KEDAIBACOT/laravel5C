@@ -1,28 +1,59 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::resource('products', ProductController::class);
-Route::resource('categories', CategoryController::class)->except('show');
-Route::resource('offers', OfferController::class)->only('index', 'show');
-Route::post('/products/{product}/offers', [OfferController::class, 'store'])->name('offers.store');
-Route::post('/offers/{offer}/counter', [OfferController::class, 'counter'])->name('offers.counter');
-Route::patch('/offers/{offer}/accept', [OfferController::class, 'accept'])->name('offers.accept');
-Route::patch('/offers/{offer}/reject', [OfferController::class, 'reject'])->name('offers.reject');
-Route::patch('/offers/{offer}/cancel', [OfferController::class, 'cancel'])->name('offers.cancel');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
 
-Route::resource('transactions', TransactionController::class)->only('index', 'show');
-Route::patch('/transactions/{transaction}/pay', [TransactionController::class, 'pay'])->name('transactions.pay');
-Route::patch('/transactions/{transaction}/fail', [TransactionController::class, 'fail'])->name('transactions.fail');
-Route::patch('/transactions/{transaction}/refund', [TransactionController::class, 'refund'])->name('transactions.refund');
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::resource('reviews', ReviewController::class)->only('index');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+
+    Route::resource('products', ProductController::class);
+
+    Route::resource('offers', OfferController::class)->only('index', 'show');
+    Route::post('/products/{product}/offers', [OfferController::class, 'store'])->name('offers.store');
+    Route::post('/offers/{offer}/counter', [OfferController::class, 'counter'])->name('offers.counter');
+    Route::patch('/offers/{offer}/accept', [OfferController::class, 'accept'])->name('offers.accept');
+    Route::patch('/offers/{offer}/reject', [OfferController::class, 'reject'])->name('offers.reject');
+    Route::patch('/offers/{offer}/cancel', [OfferController::class, 'cancel'])->name('offers.cancel');
+
+    Route::resource('transactions', TransactionController::class)->only('index', 'show');
+    Route::patch('/transactions/{transaction}/pay', [TransactionController::class, 'pay'])->name('transactions.pay');
+    Route::patch('/transactions/{transaction}/fail', [TransactionController::class, 'fail'])->name('transactions.fail');
+    Route::patch('/transactions/{transaction}/refund', [TransactionController::class, 'refund'])->name('transactions.refund');
+    Route::get('/transactions/{transaction}/invoice', [ReportController::class, 'invoice'])->name('reports.invoice');
+
+    Route::resource('reviews', ReviewController::class)->only('index');
+
+    Route::middleware('role:admin,owner')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/transactions', [ReportController::class, 'transactions'])->name('reports.transactions');
+        Route::get('/reports/products', [ReportController::class, 'products'])->name('reports.products');
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('categories', CategoryController::class)->except('show');
+        Route::resource('users', UserController::class)->except('show');
+    });
+});

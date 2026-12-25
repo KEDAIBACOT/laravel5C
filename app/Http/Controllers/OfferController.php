@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Offer;
 use App\Models\Product;
-use App\Models\User;
 use App\Services\OfferService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class OfferController extends Controller
 {
@@ -15,7 +14,7 @@ class OfferController extends Controller
 
     public function index(Request $request)
     {
-        $offers = Offer::with('product', 'customer', 'parent')
+        $offers = Offer::visibleTo($request->user())->with('product', 'customer', 'parent')
             ->when($request->string('q')->trim()->value(), fn ($query, $q) => $query->where(fn ($w) => $w
                 ->whereRelation('product', 'name', 'like', "%{$q}%")
                 ->orWhereRelation('customer', 'name', 'like', "%{$q}%")))
@@ -29,6 +28,8 @@ class OfferController extends Controller
 
     public function show(Offer $offer)
     {
+        Gate::authorize('view', $offer);
+
         return view('offers.show', [
             'offer' => $offer->load('product.owner', 'product.primaryImage', 'customer'),
             'thread' => $offer->thread(),
@@ -37,17 +38,17 @@ class OfferController extends Controller
 
     public function store(Request $request, Product $product)
     {
-        $data = $request->validate($this->rules() + [
-            'customer_id' => ['required', Rule::exists('users', 'id')->where('role', 'customer')],
-        ]);
+        Gate::authorize('offer', $product);
+        $data = $request->validate($this->rules());
 
-        $offer = $this->offers->submit($product, User::findOrFail($data['customer_id']), $data['offered_price'], $data['message'] ?? null);
+        $offer = $this->offers->submit($product, $request->user(), $data['offered_price'], $data['message'] ?? null);
 
         return redirect()->route('offers.show', $offer)->with('success', 'Tawaran berhasil dikirim.');
     }
 
     public function counter(Request $request, Offer $offer)
     {
+        Gate::authorize('respond', $offer);
         $data = $request->validate($this->rules());
         $counter = $this->offers->counter($offer, $data['offered_price'], $data['message'] ?? null);
 
@@ -56,6 +57,7 @@ class OfferController extends Controller
 
     public function accept(Offer $offer)
     {
+        Gate::authorize('respond', $offer);
         $transaction = $this->offers->accept($offer);
 
         return redirect()->route('transactions.show', $transaction)->with('success', 'Tawaran disetujui. Transaksi sudah dibuat.');
@@ -63,6 +65,7 @@ class OfferController extends Controller
 
     public function reject(Offer $offer)
     {
+        Gate::authorize('respond', $offer);
         $this->offers->reject($offer);
 
         return back()->with('success', 'Tawaran ditolak.');
@@ -70,6 +73,7 @@ class OfferController extends Controller
 
     public function cancel(Offer $offer)
     {
+        Gate::authorize('cancel', $offer);
         $this->offers->cancel($offer);
 
         return back()->with('success', 'Tawaran dibatalkan.');

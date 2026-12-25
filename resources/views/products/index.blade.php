@@ -1,7 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Barang')
 @section('actions')
-    <a href="{{ route('products.create') }}" class="btn btn-primary">Tambah barang</a>
+    @can('create', \App\Models\Product::class)
+        <a href="{{ route('products.create') }}" class="btn btn-primary">Tambah barang</a>
+    @endcan
 @endsection
 @section('content')
     <x-filter placeholder="Cari nama barang" :statuses="\App\Models\Product::STATUSES">

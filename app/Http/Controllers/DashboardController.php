@@ -2,24 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Support\Format;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+        $waiting = $user->offersAwaitingReply();
+        $transactions = fn () => Transaction::visibleTo($user);
+
         return view('dashboard', [
             'stats' => [
-                ['Barang tersedia', Product::where('status', 'available')->count(), 'products.index'],
-                ['Menunggu jawaban', Offer::where('status', 'pending')->count(), 'offers.index'],
-                ['Belum dibayar', Transaction::where('payment_status', 'unpaid')->count(), 'transactions.index'],
-                ['Nilai penjualan', Format::rupiah(Transaction::where('payment_status', 'paid')->sum('final_price')), 'transactions.index'],
+                $user->isCustomer()
+                    ? ['Barang dibeli', $transactions()->where('payment_status', 'paid')->count(), 'transactions.index']
+                    : ['Barang tersedia', Product::visibleTo($user)->where('status', 'available')->count(), 'products.index'],
+                [$user->isAdmin() ? 'Tawaran berjalan' : 'Menunggu jawaban Anda', $waiting->count(), 'offers.index'],
+                ['Belum dibayar', $transactions()->where('payment_status', 'unpaid')->count(), 'transactions.index'],
+                [$user->isCustomer() ? 'Total belanja' : 'Nilai penjualan', Format::rupiah($transactions()->where('payment_status', 'paid')->sum('final_price')), 'transactions.index'],
             ],
-            'pendingOffers' => Offer::with('product', 'customer')->where('status', 'pending')->latest('id')->take(5)->get(),
-            'latestTransactions' => Transaction::with('product')->latest('id')->take(5)->get(),
+            'pendingOffers' => $waiting->take(5),
+            'latestTransactions' => $transactions()->with('product')->latest('id')->take(5)->get(),
         ]);
     }
 }

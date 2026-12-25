@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,6 +18,7 @@ class PrelovedUiTest extends TestCase
     {
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
+        $this->actingAs(User::where('role', 'admin')->first());
     }
 
     public function test_every_page_opens(): void
