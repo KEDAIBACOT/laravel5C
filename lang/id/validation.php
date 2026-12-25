@@ -5,6 +5,7 @@ return [
     'after' => ':Attribute harus setelah :date.',
     'after_or_equal' => ':Attribute harus sama dengan atau setelah :date.',
     'array' => ':Attribute tidak valid.',
+    'between' => ['numeric' => ':Attribute harus antara :min dan :max.'],
     'boolean' => ':Attribute tidak valid.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'current_password' => 'Kata sandi saat ini salah.',

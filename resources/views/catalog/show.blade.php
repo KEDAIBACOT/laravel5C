@@ -17,6 +17,9 @@
                 @if ($reviewCount)<x-stars :rating="$rating" /> {{ number_format($rating, 1, ',') }} dari {{ $reviewCount }} ulasan @else<span class="text-body-secondary">Belum ada ulasan</span>@endif
             </p>
             {{-- tindakan --}}
+            @if (auth()->user()?->isCustomer())
+                <p><a href="{{ route('messages.show', [$product, $product->owner]) }}" class="btn btn-outline-secondary"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tanya penjual</a></p>
+            @endif
             <div id="tawar">
                 @guest
                     @if ($product->isAvailable())<a href="{{ route('catalog.offer', $product) }}" class="btn btn-primary">Masuk untuk menawar</a>@endif

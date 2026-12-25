@@ -1,6 +1,6 @@
 @php
     $user = auth()->user();
-    // [route, pola aktif, ikon, label, peran yang boleh (kosong = semua)]
+    // [route, pola aktif, ikon, label, peran yang boleh (kosong = semua), jumlah baru]
     $menu = [
         ['dashboard', 'dashboard', 'speedometer2', 'Dashboard'],
         ['catalog.index', 'catalog.*', 'shop', 'Katalog'],
@@ -8,6 +8,7 @@
         ['categories.index', 'categories.*', 'tags', 'Kategori', ['admin']],
         ['offers.index', 'offers.*', 'chat-square-quote', 'Tawaran'],
         ['transactions.index', 'transactions.*', 'receipt', 'Transaksi'],
+        ['messages.index', 'messages.*', 'chat-dots', 'Pesan', ['owner', 'customer'], $user->unreadMessageCount()],
         ['reviews.index', 'reviews.*', 'star', 'Ulasan'],
         ['reports.index', 'reports.*', 'file-earmark-pdf', 'Laporan', ['admin', 'owner']],
         ['users.index', 'users.*', 'people', 'Pengguna', ['admin']],
@@ -26,7 +27,7 @@
                     <li class="nav-item">
                         <a href="{{ route($route) }}" @class(['nav-link', 'active' => request()->routeIs($pattern)])>
                             <i class="nav-icon bi bi-{{ $icon }}" aria-hidden="true"></i>
-                            <p>{{ $label }}</p>
+                            <p>{{ $label }} @if ($item[5] ?? 0)<span class="badge text-bg-warning ms-1">{{ $item[5] }}<span class="visually-hidden"> baru</span></span>@endif</p>
                         </a>
                     </li>
                 @endforeach

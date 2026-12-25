@@ -9,6 +9,9 @@
                     <a href="{{ route('products.show', $offer->product) }}" class="fw-semibold">{{ $offer->product->name }}</a>
                     <div>Harga awal {{ Format::rupiah($offer->product->price) }}</div>
                     <div class="text-body-secondary">Penjual: {{ $offer->product->owner->name }}<br>Pembeli: {{ $offer->customer->name }}</div>
+                    @unless (auth()->user()->isAdmin())
+                        <a href="{{ route('messages.show', [$offer->product, auth()->id() === $offer->customer_id ? $offer->product->owner : $offer->customer]) }}" class="btn btn-sm btn-outline-secondary mt-2">Buka chat</a>
+                    @endunless
                 </div>
             </div>
         </div>

@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -57,6 +58,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/{transaction}/invoice', [ReportController::class, 'invoice'])->name('reports.invoice');
 
     Route::resource('reviews', ReviewController::class)->only('index');
+    Route::post('/transactions/{transaction}/review', [ReviewController::class, 'store'])->name('reviews.store');
+
+    Route::middleware('role:owner,customer')->group(function () {
+        Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{product}/{user}', [MessageController::class, 'show'])->name('messages.show');
+        Route::post('/messages/{product}/{user}', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
+    });
 
     Route::middleware('role:admin,owner')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
@@ -66,6 +74,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::resource('categories', CategoryController::class)->except('show');
+        Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
         Route::resource('users', UserController::class)->except('show');
     });
 });

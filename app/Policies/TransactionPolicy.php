@@ -45,6 +45,12 @@ class TransactionPolicy
         return $transaction->customer_id === $user->id && $transaction->stage() === 'shipped';
     }
 
+    /** Satu ulasan dari pembeli setelah barang diterima. */
+    public function review(User $user, Transaction $transaction): bool
+    {
+        return $transaction->customer_id === $user->id && $transaction->stage() === 'completed' && ! $transaction->review()->exists();
+    }
+
     /** Refund hanya oleh admin dan hanya sebelum barang diterima. */
     public function refund(User $user, Transaction $transaction): bool
     {

@@ -31,6 +31,25 @@
         </div>
         <div class="col-lg-5">
             @include('transactions.actions')
+            @can('review', $transaction)
+                <form method="post" action="{{ route('reviews.store', $transaction) }}" class="card mb-3">
+                    @csrf
+                    <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Beri ulasan untuk {{ $transaction->owner->name }}</h2></div>
+                    <div class="card-body d-grid gap-3">
+                        <fieldset>
+                            <legend class="form-label fs-6">Nilai</legend>
+                            @foreach ([5 => 'Sangat baik', 4 => 'Baik', 3 => 'Cukup', 2 => 'Kurang', 1 => 'Buruk'] as $value => $label)
+                                <div class="form-check"><input type="radio" class="form-check-input" id="nilai-{{ $value }}" name="rating" value="{{ $value }}" required @checked((int) old('rating', 5) === $value)><label class="form-check-label" for="nilai-{{ $value }}"><x-stars :rating="$value" /> {{ $label }}</label></div>
+                            @endforeach
+                        </fieldset>
+                        <div>
+                            <label for="comment" class="form-label">Komentar (opsional)</label>
+                            <textarea id="comment" name="comment" rows="3" maxlength="500" class="form-control">{{ old('comment') }}</textarea>
+                        </div>
+                        <button class="btn btn-primary">Kirim ulasan</button>
+                    </div>
+                </form>
+            @endcan
             @if ($transaction->review)
                 <div class="card">
                     <div class="card-header"><h2 class="card-title fs-6 fw-semibold">Ulasan pembeli</h2></div>

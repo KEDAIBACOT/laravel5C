@@ -76,6 +76,11 @@ class User extends Authenticatable
             ->values();
     }
 
+    public function unreadMessageCount(): int
+    {
+        return $this->receivedMessages()->whereNull('read_at')->count();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
